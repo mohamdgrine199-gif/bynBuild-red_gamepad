@@ -1,0 +1,47 @@
+name: Build RED GAMEPAD APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Generate Android platform
+        run: flutter create --platforms=android --org com.example .
+      - name: Install native HID implementation and permissions
+        shell: bash
+        run: |
+          mkdir -p android/app/src/main/kotlin/com/example/red_gamepad
+          cp native/android/app/src/main/kotlin/com/example/red_gamepad/MainActivity.kt android/app/src/main/kotlin/com/example/red_gamepad/MainActivity.kt
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          permissions = '''\n    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />\n'''
+          if 'android.permission.BLUETOOTH_CONNECT' not in s:
+              s = s.replace('<application', permissions + '    <application', 1)
+          p.write_text(s)
+          PY
+          rm -rf test
+      - name: Build release APK
+        run: flutter pub get && flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: red-gamepad-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
