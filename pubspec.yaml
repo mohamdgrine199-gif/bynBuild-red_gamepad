@@ -1,23 +1,19 @@
 name: red_gamepad
-description: Android Bluetooth HID gamepad for Windows PCs.
+description: RED GAMEPAD - turn your Android phone into a Bluetooth HID gamepad for Windows.
 publish_to: 'none'
 version: 1.0.0+1
+
 environment:
-  sdk: '>=3.4.0 <4.0.0'
+  sdk: '>=3.3.0 <4.0.0'
+
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  file_picker: ^8.1.7
-  archive: ^4.0.2
-  xml: ^6.5.0
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^5.0.0
+  shared_preferences: ^2.3.2
+  file_picker: ^8.1.2
+  archive: ^3.6.1
+
 flutter:
   uses-material-design: true
-
   assets:
-    - sample/Xbox360 controller(P1)(1).mlo
+    - assets/logo.png
